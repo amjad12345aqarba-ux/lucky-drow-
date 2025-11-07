@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ashraf Mobile — Lucky Draw</title>
+<style>
+  :root{
+    --brand-green: #0f7a3a;
+    --dark-green:#0b5a2e;
+    --card-bg: #ffffff;
+    --muted:#666;
+    --glass: rgba(255,255,255,0.06);
+    --accent: #ffd54a;
+  }
+  html,body{height:100%;margin:0;font-family: "Segoe UI", Roboto, "Noto Naskh Arabic", "Noto Sans Arabic", system-ui, sans-serif;direction:rtl}
+  body{
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    background:linear-gradient(180deg,#042814 0%, #073a1c 50%, #0b2b16 100%);
+    overflow:auto;
+    color:#fff;
+  }
+
+  /* moving shimmering background */
+  .bg {
+    position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  }
+  .bg::before{
+    content:"";position:absolute;inset:-20% -10% -20% -10%;
+    background: radial-gradient(circle at 10% 20%, rgba(173,255,188,0.06), transparent 8%),
+                radial-gradient(circle at 90% 80%, rgba(255,255,200,0.03), transparent 12%),
+                linear-gradient(120deg, rgba(255,255,255,0.02), transparent 30%, rgba(255,255,255,0.015));
+    filter: blur(30px);
+    animation: floatbg 12s linear infinite;
+  }
+  @keyframes floatbg {
+    0%{transform:translateY(0) translateX(0) rotate(0deg)}
+    50%{transform:translateY(-40px) translateX(10px) rotate(3deg)}
+    100%{transform:translateY(0) translateX(0) rotate(0deg)}
+  }
+
+  /* floating device icons (subtle) */
+  .bg .device{
+    position:absolute;width:160px;height:160px;opacity:0.06;
+    background:radial-gradient(circle,#ffffff 10%, transparent 40%);
+    border-radius:20px;transform:rotate(-20deg);
+  }
+  .bg .d1{left:5%;top:10%;transform:scale(1) rotate(-8deg);animation: drift1 18s linear infinite;}
+  .bg .d2{right:6%;top:25%;transform:scale(.8) rotate(12deg);animation: drift2 22s linear infinite;}
+  .bg .d3{left:20%;bottom:6%;transform:scale(.9) rotate(5deg);animation: drift3 20s linear infinite;}
+  @keyframes drift1 {0%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-40px) rotate(-4deg)}100%{transform:translateY(0) rotate(-8deg)}}
+  @keyframes drift2 {0%{transform:translateY(0) rotate(12deg)}50%{transform:translateY(60px) rotate(18deg)}100%{transform:translateY(0) rotate(12deg)}}
+  @keyframes drift3 {0%{transform:translateY(0) rotate(5deg)}50%{transform:translateY(-30px) rotate(-5deg)}100%{transform:translateY(0) rotate(5deg)}}
+
+  /* container */
+  .wrap{position:relative;z-index:2;width:100%;max-width:1120px;margin:24px;}
+  .card{
+    border-radius:14px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6);backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.04);
+  }
+  header{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+  .logo{
+    width:88px;height:88px;border-radius:16px;background:linear-gradient(180deg,#fff,#f1ffe8);
+    display:flex;align-items:center;justify-content:center;color:var(--dark-green);font-weight:800;font-size:18px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+  }
+  .title{
+    display:flex;flex-direction:column;
+  }
+  .title h1{
+    margin:0;font-size:30px;color: #fff;text-shadow: 0 6px 18px rgba(15,122,58,0.45), 0 0 18px rgba(255,255,255,0.02);
+    letter-spacing:1px;
+  }
+  .title p{margin:4px 0 0;color:rgba(255,255,255,0.85);font-size:14px}
+
+  .grid{display:grid;grid-template-columns: 420px 1fr;gap:18px}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr} .logo{width:64px;height:64px} .title h1{font-size:22px} }
+
+  /* form */
+  form{display:flex;flex-direction:column;gap:10px}
+  label{display:block;font-size:13px;color:#e9f7ec;margin-bottom:6px}
+  input[type="text"], input[type="tel"], input[type="url"]{
+    width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);
+    color:#fff;font-size:15px;outline:none;
+  }
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 14px;border-radius:12px;border:none;
+    background:linear-gradient(90deg,var(--brand-green), var(--dark-green));color:#fff;font-weight:700;cursor:pointer;
+    box-shadow: 0 8px 20px rgba(11,90,46,0.25);
+  }
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);font-weight:600}
+  .muted{color:rgba(255,255,255,0.7);font-size:13px}
+
+  /* boxes area */
+  .play-area{margin-top:12px}
+  .boxes-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  @media (max-width:900px){ .boxes-grid{grid-template-columns:repeat(3,1fr)} }
+  .box{
+    background: linear-gradient(180deg,#ffffff 0%, #f6fff6 100%);
+    border-radius:12px; height:110px; display:flex;align-items:center;justify-content:center;
+    cursor:pointer;position:relative;transform-style:preserve-3d;transition: transform .8s cubic-bezier(.2,.9,.3,1);
+    box-shadow: 0 8px 18px rgba(5,50,20,0.12);
+  }
+  .box .front, .box .back{
+    position:absolute;inset:0;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    backface-visibility:hidden;padding:10px;text-align:center;
+  }
+  .box .front{font-weight:800;color:var(--brand-green);font-size:16px;background:linear-gradient(180deg,#f7fff7,#e6ffe6)}
+  .box .back{transform:rotateY(180deg);font-weight:800;color:#0b3a1f;background:linear-gradient(180deg,#fffbea,#fff9e0);flex-direction:column;gap:6px}
+  .box.flipped{transform:rotateY(180deg);cursor:default}
+  .box.locked{opacity:0.6;cursor:not-allowed;transform:none}
+
+  /* result card */
+  .result{
+    margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfff2);color:#0b3a1f;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+  }
+  .result h3{margin:0;font-size:18px}
+  .result p{margin:6px 0 0;color:#234d2e}
+
+  /* small helpers */
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .note{font-size:13px;color:rgba(255,255,255,0.8);margin-top:6px}
+
+  /* celebration */
+  .confetti-piece{
+    position:fixed;width:10px;height:14px;z-index:99;pointer-events:none;opacity:0.95;border-radius:2px;
+  }
+
+  footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;color:rgba(255,255,255,0.7);font-size:13px}
+  .small-muted{font-size:12px;color:rgba(255,255,255,0.6)}
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="device d1"></div>
+    <div class="device d2"></div>
+    <div class="device d3"></div>
+  </div>
+
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <div class="logo">ASH<br>R</div>
+        <div class="title">
+          <h1>Ashraf Mobile</h1>
+          <p>Lucky Draw — سحب الجوائز من محل أشرف موبايل</p>
+        </div>
+      </header>
+
+      <div class="grid">
+        <!-- left: form -->
+        <aside class="" style="padding-right:6px">
+          <div style="margin-bottom:8px">
+            <form id="entryForm" autocomplete="off">
+              <label>الاسم الكامل</label>
+              <input id="name" type="text" placeholder="مثال: أحمد العبد" required />
+              <label style="margin-top:6px">رقم الهاتف</label>
+              <input id="phone" type="tel" placeholder="مثال: 079XXXXXXXX" required pattern="^[0-9+ ]{6,20}$" />
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <button id="joinBtn" class="btn" type="submit">Join the Draw</button>
+                <button id="clearLocal" type="button" class="btn ghost">مسح البيانات (محلي)</button>
+              </div>
+              <div class="note">مرة واحدة فقط لكل رقم — بيانات محفوظة محليًا لحماية من إعادة السحب.</div>
+            </form>
+          </div>
+
+          <div style="margin-top:12px" class="muted">
+            <label>Webhook (اختياري)</label>
+            <input id="webhook" type="url" placeholder="https://your-server.com/hook" />
+            <div class="note">لو عندك سيرفر يستقبل POST، حط هنا رابط الاستقبال.</div>
+          </div>
+
+          <div style="margin-top:12px">
+            <button id="downloadCSV" class="btn ghost" title="Download all entries">تحميل المشاركات (CSV)</button>
+            <div class="small-muted" style="margin-top:6px">يمكن لصاحب المحل تنزيل المشاركات ومراجعتها.</div>
+          </div>
+
+          <div style="margin-top:14px" id="statusArea"></div>
+        </aside>
+
+        <!-- right: boxes + prizes -->
+        <main style="padding-left:6px">
+          <div id="playArea" class="play-area" style="display:none">
+            <div class="muted">اختر صندوق من الـ 12 صندوق — اضغط على واحد فقط</div>
+            <div class="boxes-grid" id="boxes"></div>
+
+            <div id="result" class="result" style="display:none">
+              <h3 id="resultTitle">مبروك!</h3>
+              <p id="resultText"></p>
+              <div style="margin-top:8px" class="controls">
+                <button id="closeResult" class="btn ghost">اغلاق</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="intro" style="padding:10px 6px">
+            <h3 style="margin:0 0 6px">القوانين بسرعة</h3>
+            <ul style="padding-left:18px;margin-top:6px" class="muted">
+              <li>كل زبون يقدر يسحب مرة واحدة فقط عبر نفس الرقم.</li>
+              <li>الجوائز حقيقية ومناسبة لمحل هواتف (احتمال الهاتف قليل جدًا).</li>
+              <li>لو بدك تسجل مركزيًا استخدم الـ webhook.</li>
+            </ul>
+          </div>
+        </main>
+      </div>
+
+      <footer>
+        <div>صفحة سحب الجوائز — Ashraf Mobile</div>
+        <div class="small-muted">مصمم خصيصًا لك — تجربة نظيفة واحترافية</div>
+      </footer>
+    </div>
+  </div>
+
+<script>
+/* ======= CONFIG ======= */
+// جوائز مع أوزان (وزن الهاتف صغير ليكون احتمال قليل ~3%)
+const PRIZES = [
+  {id:'phone', name:'Smart Phone (Model)', weight:3, emoji:'📱', premium:true},
+  {id:'earbuds', name:'Wireless Earbuds', weight:10, emoji:'🎧', premium:true},
+  {id:'powerbank', name:'Power Bank', weight:12, emoji:'🔋', premium:true},
+  {id:'screen', name:'Screen Protector', weight:14, emoji:'🛡️', premium:false},
+  {id:'case', name:'Phone Case', weight:12, emoji:'📦', premium:false},
+  {id:'discount10', name:'10 JD Discount', weight:9, emoji:'🏷️', premium:true},
+  {id:'charger', name:'Fast Charger', weight:8, emoji:'⚡', premium:false},
+  {id:'cable', name:'Type-C Cable', weight:8, emoji:'🔌', premium:false},
+  {id:'tempered', name:'Tempered Glass', weight:8, emoji:'🪟', premium:false},
+  {id:'holder', name:'Phone Holder', weight:7, emoji:'📱', premium:false},
+  {id:'speaker', name:'Bluetooth Speaker', weight:7, emoji:'🔊', premium:false},
+  {id:'noluck', name:'Better luck next time', weight:7, emoji:'😅', premium:false},
+];
+
+// عدد الصناديق المرئية
+const BOX_COUNT = 12;
+
+// مفاتيح التخزين
+const STORAGE_KEY = 'ashraf_draw_entries_v1';
+const USED_KEY = 'ashraf_draw_used_v1'; // سيخزن أرقام الهواتف المستخدمة
+
+/* ======= DOM ======= */
+const entryForm = document.getElementById('entryForm');
+const nameInput = document.getElementById('name');
+const phoneInput = document.getElementById('phone');
+const joinBtn = document.getElementById('joinBtn');
+const playArea = document.getElementById('playArea');
+const boxesWrap = document.getElementById('boxes');
+const resultCard = document.getElementById('result');
+const resultTitle = document.getElementById('resultTitle');
+const resultText = document.getElementById('resultText');
+const closeResult = document.getElementById('closeResult');
+const statusArea = document.getElementById('statusArea');
+const downloadCSV = document.getElementById('downloadCSV');
+const clearLocal = document.getElementById('clearLocal');
+const webhookInput = document.getElementById('webhook');
+
+/* ======= HELPERS ======= */
+function getEntries(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }catch(e){ return []; } }
+function saveEntries(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+function getUsed(){ try{ return JSON.parse(localStorage.getItem(USED_KEY) || '[]'); }catch(e){ return []; } }
+function saveUsed(arr){ localStorage.setItem(USED_KEY, JSON.stringify(arr)); }
+
+// توليد مصفوفة اختيار موزون
+function pickWeighted(prizes){
+  const total = prizes.reduce((s,p)=> s + (p.weight||1), 0);
+  let r = Math.random()*total;
+  for(const p of prizes){
+    r -= (p.weight||1);
+    if(r <= 0) return p;
+  }
+  return prizes[prizes.length-1];
+}
+
+/* ======= INIT UI ======= */
+function renderBoxes(){
+  boxesWrap.innerHTML = '';
+  for(let i=0;i<BOX_COUNT;i++){
+    const b = document.createElement('div');
+    b.className = 'box';
+    b.setAttribute('data-index', i);
+    b.innerHTML = `
+      <div class="front">هدية</div>
+      <div class="back"><div class="emoji">🎁</div><div class="pname">مفاجأة</div></div>
+    `;
+    boxesWrap.appendChild(b);
+    b.addEventListener('click', ()=> onBoxClick(b));
+  }
+}
+renderBoxes();
+
+/* ======= MAIN FLOW ======= */
+entryForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const name = nameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  if(!name || !phone){ alert('رجاءً املأ الاسم ورقم الهاتف'); return; }
+
+  // منع إعادة السحب لنفس الرقم
+  const used = getUsed();
+  if(used.includes(phone)){
+    alert('هذا الرقم قد استخدم للسحب مسبقًا. شكراً لتفهمك.');
+    return;
+  }
+
+  // عرض منطقة الصناديق
+  playArea.style.display = 'block';
+  // قفل الفورم حتى ينتهي السحب
+  joinBtn.disabled = true;
+  nameInput.disabled = true;
+  phoneInput.disabled = true;
+  webhookInput.disabled = true;
+
+  // اعادة تهيئة الصناديق لو كانت مقلوبة سابقًا
+  document.querySelectorAll('.box').forEach(x=>{
+    x.classList.remove('flipped','locked'); x.querySelector('.back .emoji').textContent = '🎁';
+    x.querySelector('.back .pname').textContent = 'مفاجأة';
+  });
+
+  statusArea.innerHTML = `<div class="muted">جاهز — اختر صندوق واحد لتكشف جائزتك</div>`;
+});
+
+// عند الضغط على صندوق
+let drawing = false;
+async function onBoxClick(boxEl){
+  if(drawing) return;
+  // إذا لم يبدأ السحب (لم يضغط join) لا يعمل
+  if(joinBtn.disabled === false){
+    alert('اضغط Join the Draw أولاً.');
+    return;
+  }
+
+  // منع الضغط على أكثر من صندوق
+  if(boxEl.classList.contains('flipped') || boxEl.classList.contains('locked')) return;
+  drawing = true;
+  lockAllBoxes();
+
+  // اختار الجائزة عشوائياً بنظام الأوزان
+  const prize = pickWeighted(PRIZES);
+
+  // عِرض تأثير اختيار عشوائي (توهّج سريع)
+  boxEl.style.transition = 'transform 0.25s ease';
+  boxEl.style.transform = 'scale(1.03)';
+  setTimeout(()=> boxEl.style.transform = '', 260);
+
+  // بعد تأخير قصير، اقلب الصندوق (animation)
+  setTimeout(()=> {
+    boxEl.classList.add('flipped');
+    // ضع محتوى الجائزة
+    const back = boxEl.querySelector('.back');
+    back.querySelector('.emoji').textContent = prize.emoji;
+    back.querySelector('.pname').textContent = prize.name;
+  }, 350);
+
+  // سجل النتيجة بعد انتهاء الانعكاس
+  setTimeout(async ()=>{
+    // حفظ الادخال في localStorage
+    const entry = {
+      id: 'E' + Date.now() + Math.floor(Math.random()*9000),
+      name: nameInput.value.trim(),
+      phone: phoneInput.value.trim(),
+      prizeId: prize.id,
+      prizeName: prize.name,
+      prizeEmoji: prize.emoji,
+      ts: new Date().toISOString()
+    };
+
+    const entries = getEntries();
+    entries.push(entry);
+    saveEntries(entries);
+
+    // وضع الهاتف كـ used — منع إعادة السحب
+    const used = getUsed();
+    used.push(entry.phone);
+    saveUsed(used);
+
+    // اظهار النتيجة
+    resultTitle.textContent = prize.premium ? 'تهانينا!' : 'نتيجة السحب';
+    resultText.textContent = `${entry.name} — لقد حصلت على: ${prize.emoji} ${prize.name}`;
+    resultCard.style.display = 'block';
+
+    // confetti لو الجائزة مميزة (أو لو الهاتف)
+    if(prize.premium || prize.id === 'phone'){
+      launchConfetti(30);
+    }
+
+    // حاول ارسال webhook اذا موجود
+    const webhook = webhookInput.value.trim();
+    if(webhook){
+      try{
+        await fetch(webhook, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(entry) });
+        statusArea.innerHTML = `<div class="muted">تم إرسال البيانات إلى webhook (إن وجد).</div>`;
+      }catch(err){
+        statusArea.innerHTML = `<div class="muted">تعذر إرسال الـ webhook (CORS أو خطأ في الشبكة).</div>`;
+      }
+    } else {
+      statusArea.innerHTML = `<div class="muted">تم حفظ النتيجة محلياً. شكراً لمشاركتك.</div>`;
+    }
+
+    // قم بتعطيل كل الصناديق بعد النتائج (حتى لا يستطيع الضغط على صندوق آخر)
+    document.querySelectorAll('.box').forEach(x=> x.classList.add('locked'));
+    drawing = false;
+  }, 1200);
+}
+
+function lockAllBoxes(){ document.querySelectorAll('.box').forEach(x=> x.classList.add('locked')); }
+
+/* زر اغلاق النتيجة */
+closeResult.addEventListener('click', ()=>{
+  resultCard.style.display = 'none';
+  // اترك الفورم مغلق لأن قانوننا واحد مرة فقط — لكن ممكن اعادة تعيين لو بدك
+});
+
+/* زر تحميل CSV */
+downloadCSV.addEventListener('click', ()=>{
+  const entries = getEntries();
+  if(entries.length === 0){ alert('لا توجد مشاركات حتى الآن.'); return; }
+  const rows = [
+    ['id','name','phone','prizeId','prizeName','prizeEmoji','ts'],
+    ...entries.map(e=> [e.id, e.name, e.phone, e.prizeId, e.prizeName, e.prizeEmoji, e.ts])
+  ];
+  const csv = rows.map(r=> r.map(f=> `"${String(f).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'ashraf_entries.csv'; document.body.appendChild(a); a.click();
+  URL.revokeObjectURL(url); a.remove();
+});
+
+/* زر مسح محلي */
+clearLocal.addEventListener('click', ()=>{
+  if(!confirm('هل تريد فعلاً مسح جميع المشاركات والسمح بإعادة السحب؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(USED_KEY);
+  statusArea.innerHTML = `<div class="muted">تم مسح البيانات المحلية.</div>`;
+  // اعادة تفعيل الفورم
+  joinBtn.disabled = false;
+  nameInput.disabled = false;
+  phoneInput.disabled = false;
+  webhookInput.disabled = false;
+  // اعادة الصناديق
+  document.querySelectorAll('.box').forEach(x=> x.classList.remove('flipped','locked'));
+});
+
+/* confetti بسيط */
+function launchConfetti(amount=30){
+  for(let i=0;i<amount;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti-piece';
+    c.style.left = (10 + Math.random()*80) + '%';
+    c.style.top = '-10px';
+    c.style.background = randomColor();
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    const dx = (Math.random()*300-150);
+    const dur = 1100 + Math.random()*800;
+    c.animate([
+      { transform: `translateY(0px) rotate(${Math.random()*360}deg)`, opacity:1 },
+      { transform: `translate(${dx}px, ${600 + Math.random()*200}px) rotate(${Math.random()*720}deg)`, opacity:0.2 }
+    ], { duration: dur, easing:'ease-out' });
+    setTimeout(()=> c.remove(), dur + 50);
+  }
+}
+function randomColor(){
+  const colors = ['#ffd54a','#ff6b6b','#6bffb1','#6bd3ff','#c58bff','#ffb3e6','#ffd1a9'];
+  return colors[Math.floor(Math.random()*colors.length)];
+}
+
+/* حالة عند التحميل - اعرض لو ارقام مستخدمة مسبقًا */
+(function boot(){
+  const used = getUsed();
+  if(used && used.length>0){
+    statusArea.innerHTML = `<div class="muted">يوجد ${used.length} رقم مسجل سابقًا (محلياً).</div>`;
+  }
+})();
+
+</script>
+</body>
+</html>
